@@ -28,12 +28,15 @@ rustPlatform.buildRustPackage {
   # reqwest initializes its rustls client in tests and needs a CA bundle.
   nativeCheckInputs = [ cacert ];
 
-  checkFlags = lib.optionals stdenv.hostPlatform.isLinux [
-    # Runs the CLI with a cleared environment, so without SSL_CERT_FILE, and the
-    # sandbox has no /etc/ssl: the client finds no CA roots ("builder error").
-    # no-link: sandbox-only, the binary works with the system's CA roots.
-    "--skip=a_rebind_reports_the_move_once_and_warns_on_a_stale_announcement"
-  ];
+  # Some tests run the CLI with a cleared environment, which drops SSL_CERT_FILE,
+  # and the sandbox has no /etc/ssl: the client finds no CA roots ("builder error").
+  # Hand the bundle through. no-link: sandbox-only, Darwin uses its trust store.
+  postPatch = lib.optionalString stdenv.hostPlatform.isLinux ''
+    for test in $(grep -l 'env_clear()' crates/buzz-cli/tests/*.rs); do
+      substituteInPlace "$test" --replace-fail '.env_clear()' \
+        '.env_clear().env("SSL_CERT_FILE", std::env::var_os("SSL_CERT_FILE").unwrap_or_default())'
+    done
+  '';
 
   env = lib.optionalAttrs (stdenv.hostPlatform.isDarwin && stdenv.hostPlatform.isAarch64) {
     # Avoid nondeterministic LC_UUIDs emitted by ld64 on arm64.
