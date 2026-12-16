@@ -1,7 +1,6 @@
 {
   buzz-cli,
   lib,
-  fetchpatch2,
   runCommand,
   rustPlatform,
   gitMinimal,
@@ -21,17 +20,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   __structuredAttrs = true;
   strictDeps = true;
-
-  patches = [
-    # Restore BIP-340 curve point validation under nostr 0.44 (block/buzz#6175).
-    # https://github.com/block/buzz/pull/8031
-    (fetchpatch2 {
-      name = "git-sign-nostr-restore-bip340-validation.patch";
-      url = "https://github.com/block/buzz/commit/82af7a7390853169e2fabb42cf4ae7f87e631dc0.patch?full_index=1";
-      includes = [ "crates/git-sign-nostr/*" ];
-      hash = "sha256-GlWyW2T8k/+fIs8dPI9sDnVdd52S8Eegi0yBGG4X37s=";
-    })
-  ];
 
   nativeBuildInputs = [ makeBinaryWrapper ];
   nativeCheckInputs = [ gitMinimal ];
