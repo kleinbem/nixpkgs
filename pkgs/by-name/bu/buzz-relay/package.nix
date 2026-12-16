@@ -28,7 +28,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # predates features the current desktop relies on, so this builds the same
   # unreleased workspace snapshot as buzz-cli, named after the last relay
   # release (checked against the crate version in postPatch).
-  version = "0.2.1-${lib.head (builtins.match "[^-]+-(.*)" buzz-cli.version)}";
+  version = "0.3.0-${lib.head (builtins.match "[^-]+-(.*)" buzz-cli.version)}";
   # Shares the Buzz workspace source and Cargo lockfile with buzz-cli.
   inherit (buzz-cli)
     src
@@ -53,12 +53,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
   patches = [
     # BUZZ_HEALTH_BIND_ADDR and BUZZ_METRICS_BIND_ADDR: the health and metrics
     # listeners otherwise always bind 0.0.0.0. The module binds them to listenAddress.
-    # https://github.com/block/buzz/pull/8004
+    # upstream: block/buzz#8004, here rebased onto Buzz main's settings registry.
     (fetchpatch2 {
       name = "relay-configurable-health-metrics-bind.patch";
-      url = "https://github.com/block/buzz/compare/c96d707f6efd359e6cfdc34bd93c8b5fb36f1d5d..1c840b38d4eec0b6f42036b73ea12881754875fb.diff?full_index=1";
+      url = "https://github.com/kleinbem/buzz/commit/1996afab6f4c57850173303ee1c018b4644b21a1.patch?full_index=1";
       includes = [ "crates/buzz-relay/src/*" ];
-      hash = "sha256-w4VE7mETweJHZ9nJr7arMQeZv42j2L4dM85a22k61x8=";
+      hash = "sha256-aDe/KDMZLGjlZryrpRDa6wtBuTVCYvE+6ERVGceqTU4=";
     })
   ];
 
@@ -118,7 +118,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
       # Upstream's package.json pins pnpm 11 (`packageManager`).
       pnpm = pnpm_11;
       fetcherVersion = 4;
-      hash = "sha256-cwAQL8d1CHcbRgnuUrSPt4Wux/fYsV2wnPjTbTotxCk=";
+      hash = "sha256-SQHEbytWcwxWt8lfBipj98T6wIJWyTopRgxFjmpG1gM=";
     };
 
     nativeBuildInputs = [
