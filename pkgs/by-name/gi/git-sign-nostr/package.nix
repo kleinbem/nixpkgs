@@ -21,6 +21,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
   __structuredAttrs = true;
   strictDeps = true;
 
+  patches = [
+    # nostr 0.44's PublicKey::from_hex doesn't check the curve point; main checks
+    # it only in parse_envelope. https://github.com/block/buzz/issues/6175
+    ./restore-bip340-validation.patch
+  ];
+
   nativeBuildInputs = [ makeBinaryWrapper ];
   nativeCheckInputs = [ gitMinimal ];
 
